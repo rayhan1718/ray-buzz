@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="RAY BUZZ logo">
+  <defs>
+    <linearGradient id="rbGrad" x1="6" y1="58" x2="58" y2="6" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7a2fe0" />
+      <stop offset="0.55" stop-color="#a970ff" />
+      <stop offset="1" stop-color="#f472d0" />
+    </linearGradient>
+    <linearGradient id="rbGlow" x1="32" y1="0" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1b2650" />
+      <stop offset="1" stop-color="#070511" />
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="16" fill="url(#rbGlow)" stroke="url(#rbGrad)" stroke-width="2.5" />
+  <path d="M20 43V21h11.6c5.4 0 9 3.1 9 7.7 0 3.6-2 6.1-5.2 7l6.1 7.3h-6.4l-5.3-6.6h-4.1V43H20zm5.7-11h5.6c2.6 0 4.2-1.2 4.2-3.2 0-2-1.6-3.2-4.2-3.2h-5.6v6.4z" fill="#f5f0ff" />
+  <circle cx="44.5" cy="36.5" r="3.5" fill="url(#rbGrad)" />
+</svg>
