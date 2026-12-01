@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+*/node_modules/
+
+# builds
+client/dist/
+dist/
+
+# environment / secrets
+.env
+.env.local
+.env.*.local
+server/.env
+!.env.example
+!server/.env.example
+
+# runtime data written by the admin dashboard
+server/data/products.json
+server/data/categories.json
+
+# logs & editors
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+nul
