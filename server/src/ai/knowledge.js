@@ -6,7 +6,7 @@
  */
 
 import { BRAND, CONTACT } from '../../../shared/site.js';
-import { formatPrice, monthlyValue } from '../../../shared/order.js';
+import { formatDualPrice, monthlyValue } from '../../../shared/order.js';
 
 export function buildKnowledgeBase({ products, categories }) {
   const enabled = products.filter((product) => product.enabled);
@@ -19,15 +19,15 @@ export function buildKnowledgeBase({ products, categories }) {
         .filter((product) => product.category === category.id)
         .map(
           (product) =>
-            `  - ${product.name} | ${product.duration} | ${formatPrice(product.price)}` +
-            ` | ~${formatPrice(monthlyValue(product.price, product.durationMonths))}/month` +
+            `  - ${product.name} | ${product.duration} | ${formatDualPrice(product.price)}` +
+            ` | ~${formatDualPrice(monthlyValue(product.price, product.durationMonths))}/month` +
             ` | id: ${product.id}`,
         );
       return `- ${category.name} (id: ${category.id})\n${rows.join('\n')}`;
     });
 
   for (const product of enabled.filter((p) => !known.has(p.category))) {
-    grouped.push('Other: ' + product.name + ' | ' + product.duration + ' | ' + formatPrice(product.price) + ' | id: ' + product.id);
+    grouped.push('Other: ' + product.name + ' | ' + product.duration + ' | ' + formatDualPrice(product.price) + ' | id: ' + product.id);
   }
   const catalog = grouped.join('\n\n');
 
@@ -35,7 +35,7 @@ export function buildKnowledgeBase({ products, categories }) {
     'You are the RAY BUZZ store assistant, a friendly helper for a Bangladeshi digital subscription store.',
     'Answer using ONLY the catalog below. Never invent products, durations, prices, discounts or availability.',
     'If something is not in the catalog, say so plainly and offer to connect the customer with the owner.',
-    'Always quote prices in BDT using the ৳ symbol exactly as shown in the catalog.',
+    'Always quote prices in BDT with the approximate USD amount shown alongside.',
     'Availability is never guaranteed: orders are confirmed manually by the owner.',
     'There is NO online payment on this site. Never mention cards, checkout, or automatic payment. Payment and delivery are arranged directly with the owner in chat.',
     'When a customer wants to order or asks for a recommendation, mention the matching plan and tell them to press the WhatsApp button (pre-filled order message) or contact the owner.',

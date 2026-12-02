@@ -165,3 +165,33 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
   }
 }
+@layer components {
+  .product-grid {
+    @apply grid grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4;
+  }
+  .duration-picker { @apply inline-flex flex-wrap gap-1; }
+  .duration-picker button { @apply rounded-lg border border-white/15 px-2 text-xs font-semibold text-slate-300; min-height: 32px; }
+  .duration-picker button[aria-pressed="true"] { @apply border-grape-400/60 bg-grape-500/25 text-grape-100; }
+  .chat-launcher { @apply fixed bottom-5 right-5 z-[100] grid h-14 w-14 place-items-center rounded-full border border-white/15 bg-gradient-to-br from-grape-600 via-grape-500 to-neon-pink text-white shadow-glow; }
+}
+
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+  .product-card { transition: transform .18s, border-color .18s, background-color .18s; }
+  .product-card:hover { @apply -translate-y-1 border-grape-400/40 bg-white/[0.06] shadow-glow; z-index: 1; }
+}
+.product-card:focus-within { z-index: 2; }
+@media (max-width: 639px) {
+  body { background-attachment: scroll; }
+  .plan-art { width: 2.625rem; height: 2.625rem; border-radius: .75rem; }
+  .product-card .plan-art > span:last-child { display: none; }
+  .plan-actions > div { gap: .25rem; }
+  .plan-actions .btn-whatsapp { min-width: 0; min-height: 36px; gap: .25rem; padding: .45rem .25rem; font-size: .7rem; }
+  .plan-actions [aria-haspopup="menu"] { width: 2rem; flex-shrink: 0; }
+  .plan-actions [role="menu"] { width: max(100%, 7rem); max-width: 100%; background-color: #141021; backdrop-filter: none; }
+  .plan-actions [role="menuitem"] { padding: .55rem .25rem; gap: .25rem; font-size: .65rem; }
+  .plan-actions [role="menuitem"] svg { flex-shrink: 0; width: .8rem; }
+  .plan-actions [role="menu"] > div { display: none; }
+  .btn-primary::after { display: none; }
+  .glass, .glass-strong, main [class*="backdrop-blur"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  header.fixed { backdrop-filter: none !important; }
+}

@@ -8,6 +8,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES as FALLBACK_CATEGORIES, PRODUCTS as FALLBACK_PRODUCTS } from '@shared/catalog.js';
+import { groupPlans } from '../lib/groupPlans.js';
 import { api } from '../lib/api.js';
 
 const CatalogContext = createContext(null);
@@ -73,8 +74,10 @@ export function CatalogProvider({ children }) {
   );
 
   const value = useMemo(() => {
-    const featured = enabledProducts.filter((product) => product.featured);
-    const popular = enabledProducts.filter((product) => product.popular);
+    const groups = groupPlans(enabledProducts);
+    const services = [...groups.values()];
+    const featured = services.filter((group) => group.plans.some((plan) => plan.featured));
+    const popular = services.filter((group) => group.plans.some((plan) => plan.popular));
     const priceRange = enabledProducts.length
       ? {
           min: Math.min(...enabledProducts.map((product) => product.price)),
@@ -85,11 +88,12 @@ export function CatalogProvider({ children }) {
     return {
       ...state,
       products: enabledProducts,
+      groups,
       allProducts: state.products,
       categories: enabledCategories,
       allCategories: state.categories,
       featured: featured.slice(0, 8),
-      popular: popular.slice(0, 10),
+      popular: popular.slice(0, 8),
       priceRange,
       counts: {
         products: enabledProducts.length,

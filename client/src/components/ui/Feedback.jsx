@@ -60,7 +60,7 @@ export function Skeleton({ className = '' }) {
 
 export function ProductCardSkeleton() {
   return (
-    <div className="glass flex flex-col gap-4 p-5">
+    <div className="glass min-w-0 overflow-hidden flex flex-col gap-4 p-2.5 sm:p-5">
       <div className="flex items-start justify-between">
         <Skeleton className="h-16 w-16 rounded-2xl" />
         <Skeleton className="h-6 w-16 rounded-full" />
@@ -78,7 +78,7 @@ export function ProductCardSkeleton() {
 
 export function ProductGridSkeleton({ count = 8 }) {
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="product-grid">
       {Array.from({ length: count }).map((_, index) => (
         <ProductCardSkeleton key={index} />
       ))}

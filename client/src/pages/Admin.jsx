@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { formatPrice } from '@shared/order.js';
+import { formatDualPrice } from '@shared/order.js';
 import { api, ApiError, getAdminToken, setAdminToken } from '../lib/api.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { useToast } from '../components/ui/Toast.jsx';
@@ -331,7 +331,7 @@ export default function Admin() {
                 <div className="min-w-0 flex-1">
                   <p className="break-words font-semibold text-white">{item.name}</p>
                   <p className="text-xs text-slate-400">{isProducts
-                    ? [categoryNames.get(item.category), item.duration, formatPrice(item.price)].filter(Boolean).join(' · ')
+                    ? [categoryNames.get(item.category), item.duration, formatDualPrice(item.price)].filter(Boolean).join(' · ')
                     : item.description}</p>
                   <p className="mt-1 text-xs text-grape-200">
                     {[item.enabled ? 'Visible' : 'Hidden', item.featured && 'Featured', item.popular && 'Popular'].filter(Boolean).join(' · ')}

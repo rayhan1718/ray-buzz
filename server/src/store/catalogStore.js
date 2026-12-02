@@ -1,6 +1,7 @@
 // Mutations run against one catalog snapshot, including category reference checks.
 // The small catalog fits in one Mongo document so a replica set is optional.
 import { MongoClient } from 'mongodb';
+import { catalogUpdate, upgradeProducts } from './upgradeCatalog.js';
 import { config } from '../config.js';
 import { readJson, writeJson } from './fileStore.js';
 
@@ -19,6 +20,11 @@ export async function initializeStore(defaults) {
     for (const name of lists) {
       if (existing[name] === undefined) writeJson(name, defaults[name]);
     }
+    const applied = readJson('migrations', []);
+    if (!applied.includes(catalogUpdate)) {
+      if (existing.products) writeJson('products', upgradeProducts(existing.products, existing.categories ?? defaults.categories, defaults.products));
+      writeJson('migrations', [...applied, catalogUpdate]);
+    }
     return;
   }
   client = new MongoClient(config.mongoUri, { serverSelectionTimeoutMS: 8000 });
@@ -26,10 +32,26 @@ export async function initializeStore(defaults) {
   collection = client.db().collection('catalog');
   if (!await collection.findOne({ _id: catalogId }, { projection: { _id: 1 } })) {
     try {
-      await collection.insertOne({ _id: catalogId, revision: 0, ...fromFiles(defaults) });
+      const imported = fromFiles(defaults);
+      if (!readJson('migrations', []).includes(catalogUpdate)) {
+        imported.products = upgradeProducts(imported.products, imported.categories, defaults.products);
+      }
+      await collection.insertOne({ _id: catalogId, revision: 0, migrations: [catalogUpdate], ...imported });
     } catch (error) {
       if (error.code !== 11000) throw error; // Another instance seeded it first.
     }
+  }
+  // On a rolling deployment another instance may edit or migrate this document.
+  // Acknowledge the migration in the same atomic write as the new prices.
+  for (;;) {
+    const doc = await collection.findOne({ _id: catalogId, migrations: { $ne: catalogUpdate } });
+    if (!doc) break;
+    const products = upgradeProducts(doc.products, doc.categories, defaults.products);
+    const result = await collection.updateOne(
+      { _id: catalogId, revision: doc.revision, migrations: { $ne: catalogUpdate } },
+      { $set: { products }, $addToSet: { migrations: catalogUpdate }, $inc: { revision: 1 } },
+    );
+    if (result.matchedCount) break;
   }
 }
 

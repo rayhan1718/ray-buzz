@@ -2,7 +2,6 @@
  * Featured + popular product sections for the homepage.
  */
 
-import { motion } from 'framer-motion';
 import { ArrowRight, Flame, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCatalog } from '../../context/CatalogContext.jsx';
@@ -36,13 +35,12 @@ export function FeaturedProducts() {
           {isLoading ? (
             <ProductGridSkeleton count={8} />
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {featured.slice(0, 8).map((product, index) => (
+            <div className="product-grid">
+              {featured.map((group) => (
                 <ProductCard
-                  key={product.id}
-                  product={product}
-                  categoryName={categoryName(product.category)}
-                  index={index}
+                  key={group.key}
+                  group={group}
+                  categoryName={categoryName(group.plans[0].category)}
                   featured
                 />
               ))}
@@ -61,7 +59,7 @@ export function PopularSubscriptions() {
   return (
     <section className="section relative overflow-hidden pt-0" id="popular">
       <div className="container-page">
-        <div className="glass relative overflow-hidden p-6 sm:p-10">
+        <div className="glass relative overflow-hidden p-2.5 sm:p-10">
           <div
             className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-grape-500/20 blur-3xl"
             aria-hidden="true"
@@ -89,21 +87,9 @@ export function PopularSubscriptions() {
             {isLoading ? (
               <ProductGridSkeleton count={4} />
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {popular.slice(0, 8).map((product, index) => (
-                  <motion.div
-                    key={product.id}
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-40px' }}
-                    transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
-                  >
-                    <ProductCard
-                      product={product}
-                      categoryName={categoryName(product.category)}
-                      index={index}
-                    />
-                  </motion.div>
+              <div className="product-grid">
+                {popular.map((group) => (
+                  <ProductCard key={group.key} group={group} categoryName={categoryName(group.plans[0].category)} />
                 ))}
               </div>
             )}

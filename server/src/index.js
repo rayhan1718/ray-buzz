@@ -57,6 +57,7 @@ app.use('/api', (req, res) => {
 // ── Production: serve the built React app ────────────────────
 const clientDist = path.join(PROJECT_ROOT, 'client', 'dist');
 if (fs.existsSync(clientDist)) {
+  app.use('/assets', express.static(path.join(clientDist, 'assets'), { immutable: true, maxAge: '1y' }));
   app.use(express.static(clientDist));
   app.get(/^\/(?!api).*/, (req, res) => {
     res.sendFile(path.join(clientDist, 'index.html'));

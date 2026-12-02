@@ -8,7 +8,7 @@
  */
 
 import { CONTACT } from '../../../shared/site.js';
-import { formatPrice, monthlyValue } from '../../../shared/order.js';
+import { formatDualPrice, monthlyValue } from '../../../shared/order.js';
 
 const STOP_WORDS = new Set([
   'the', 'a', 'an', 'is', 'are', 'do', 'does', 'how', 'much', 'what', 'which', 'for',
@@ -81,7 +81,7 @@ export function matchCategories(message, products, categories) {
   });
 }
 
-export const line = (product) => `• ${product.name} — ${product.duration} — ${formatPrice(product.price)}`;
+export const line = (product) => `• ${product.name} — ${product.duration} — ${formatDualPrice(product.price)}`;
 
 export function contactBlock() {
   return [
@@ -93,7 +93,7 @@ export function contactBlock() {
 }
 
 export function cheapestFor(product) {
-  return `${product.name} (${product.duration}) is ${formatPrice(product.price)} — about ${formatPrice(
+  return `${product.name} (${product.duration}) is ${formatDualPrice(product.price)} — about ${formatDualPrice(
     monthlyValue(product.price, product.durationMonths),
   )} per month.`;
 }
@@ -218,7 +218,7 @@ export function fallbackReply(message, { products, categories }) {
         return `• ${category.name} — ${count} plan${count === 1 ? '' : 's'}`;
       });
     const cheapest = [...products].sort((a, b) => a.price - b.price)[0];
-    return `Welcome to RAY BUZZ! What is available right now:\n${counts.join('\n')}\n\nPrices start at ${formatPrice(
+    return `Welcome to RAY BUZZ! What is available right now:\n${counts.join('\n')}\n\nPrices start at ${formatDualPrice(
       cheapest.price,
     )} for ${cheapest.name} (${cheapest.duration}). Ask me about any product for its exact price and duration.`;
   }
@@ -236,5 +236,5 @@ export function fallbackReply(message, { products, categories }) {
 export function fallbackWelcome(products) {
   if (!products.length) return 'Welcome to RAY BUZZ! There are no visible plans right now. Message the owner for availability.';
   const cheapest = [...products].sort((a, b) => a.price - b.price)[0];
-  return `Hi! I am the RAY BUZZ assistant. I can share prices and durations from the live catalog, suggest a plan for streaming, AI tools, design, study or cloud storage, and hand you over to the owner on WhatsApp.\n\nFor example, ${cheapest.name} (${cheapest.duration}) is ${formatPrice(cheapest.price)}. What are you looking for?`;
+  return `Hi! I am the RAY BUZZ assistant. I can share prices and durations from the live catalog, suggest a plan for streaming, AI tools, design, study or cloud storage, and hand you over to the owner on WhatsApp.\n\nFor example, ${cheapest.name} (${cheapest.duration}) is ${formatDualPrice(cheapest.price)}. What are you looking for?`;
 }

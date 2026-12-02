@@ -29,7 +29,7 @@ const nextId = () => {
 };
 
 export default function Chatbot() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [messages, setMessages] = useState([{ id: nextId(), ...GREETING }]);
   const [input, setInput] = useState('');
   const [pending, setPending] = useState(false);
@@ -175,10 +175,10 @@ export default function Chatbot() {
       <motion.button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        initial={{ opacity: 0, scale: 0.8 }}
+        initial={false}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1.1, type: 'spring', stiffness: 300, damping: 22 }}
-        className="fixed bottom-5 right-5 z-[100] grid h-14 w-14 place-items-center rounded-full border border-white/15 bg-gradient-to-br from-grape-600 via-grape-500 to-neon-pink text-white shadow-glow transition-transform hover:scale-105 active:scale-95"
+        transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+        className="chat-launcher"
         aria-label={open ? 'Close the assistant' : 'Open the RAY BUZZ assistant'}
         aria-expanded={open}
       >
@@ -211,9 +211,7 @@ export default function Chatbot() {
             </motion.span>
           )}
         </AnimatePresence>
-        {!open && (
-          <span className="absolute inset-0 -z-10 animate-pulse-ring rounded-full bg-grape-500/60" />
-        )}
+
       </motion.button>
 
       {/* ── Panel ────────────────────────────────────────── */}

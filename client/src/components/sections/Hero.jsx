@@ -10,7 +10,7 @@ import { ArrowRight, MessageCircle, ShieldCheck, Sparkles, Star } from 'lucide-r
 import { Link } from 'react-router-dom';
 import { BRAND, CONTACT } from '@shared/site.js';
 import { buildStoreHighlights } from '@shared/content.js';
-import { formatPrice } from '@shared/order.js';
+import { formatDualPrice, formatPrice, formatUsd } from '@shared/order.js';
 import { useCatalog } from '../../context/CatalogContext.jsx';
 import ProductArt from '../brand/ProductArt.jsx';
 
@@ -23,9 +23,9 @@ const fadeUp = (delay = 0) => ({
 });
 
 export default function Hero() {
-  const { products, counts, priceRange } = useCatalog();
+  const { groups, counts, priceRange } = useCatalog();
   const highlights = buildStoreHighlights({ productCount: counts.products, categoryCount: counts.categories });
-  const showcase = products.slice(0, 5);
+  const showcase = [...groups.values()].slice(0, 5).map((group) => group.plans[0]);
 
   return (
     <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-20 lg:pt-44">
@@ -93,7 +93,7 @@ export default function Hero() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Star className="h-3.5 w-3.5 text-amber-400" />
-                {counts.products ? 'Plans from ' + formatPrice(priceRange.min) : 'BDT pricing'}
+                {counts.products ? 'Plans from ' + formatDualPrice(priceRange.min) : 'BDT pricing'}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <MessageCircle className="h-3.5 w-3.5 text-sky-400" />
@@ -138,29 +138,26 @@ export default function Hero() {
                     </div>
                     <span className="shrink-0 font-display text-sm font-bold text-grape-200">
                       {formatPrice(product.price)}
+                      <small className="block text-right font-sans text-[10px] font-normal text-slate-400">≈ {formatUsd(product.price)}</small>
                     </span>
                   </motion.div>
                 ))}
               </div>
             </div>
 
-            <motion.div
-              animate={{ y: [0, -12, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+            <div
               className="absolute -left-4 top-14 hidden rounded-2xl border border-white/10 bg-ink-850/90 px-3.5 py-2.5 shadow-glow-sm backdrop-blur-xl sm:block"
             >
               <p className="font-display text-lg font-extrabold text-white">{counts.products}</p>
               <p className="text-[9px] uppercase tracking-wider text-slate-400">Plans</p>
-            </motion.div>
+            </div>
 
-            <motion.div
-              animate={{ y: [0, 14, 0] }}
-              transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+            <div
               className="absolute -right-3 bottom-16 hidden rounded-2xl border border-emerald-400/20 bg-emerald-500/10 px-3.5 py-2.5 shadow-glow-sm backdrop-blur-xl sm:block"
             >
               <p className="text-[9px] uppercase tracking-wider text-emerald-200">Orders via</p>
               <p className="text-xs font-bold text-white">WhatsApp</p>
-            </motion.div>
+            </div>
           </motion.div>
         </div>
 

@@ -1,83 +1,38 @@
-/**
- * Catalog integrity check (dev only).
- * Run with: node server/src/scripts/verify-catalog.js
- */
-
+import assert from 'node:assert/strict';
 import { PRODUCTS, CATEGORIES } from '../../../shared/catalog.js';
 
-const EXPECTED = [
-  ['Netflix', '1 Month', 199],
-  ['Disney Plus', '1 Month', 199],
-  ['Canva Pro', '1 Month', 40],
-  ['Canva Pro', '6 Months', 200],
-  ['Canva Pro', '12 Months', 350],
-  ['Prime Video', '1 Month', 149],
-  ['Crunchyroll Mega Plan', '1 Month', 99],
-  ['HBO Max', '1 Month', 199],
-  ['Apple TV', '1 Month', 99],
-  ['Peacock TV', '1 Month', 99],
-  ['Adobe Premiere Pro', '1 Month', 199],
-  ['ChatGPT Go', '1 Month', 100],
-  ['ChatGPT Plus', '1 Month', 199],
-  ['Google Storage 5TB + Gemini Pro', '12 Months', 99],
-  ['Google Storage 5TB + Gemini Pro', '18 Months', 149],
-  ['YouTube Premium', '1 Month', 30],
-  ['Spotify Premium', '1 Month', 49],
-  ['Duolingo Premium', '1 Month', 49],
-  ['Microsoft 365 Premium', '1 Month', 99],
-  ['Microsoft 365 Premium', '6 Months', 299],
-  ['Microsoft 365 Premium', '12 Months', 499],
+const expected = [
+  ['Netflix', 1, 349],
+  ['Disney Plus with VPN', 1, 299],
+  ['Canva Pro', 1, 50],
+  ['Canva Pro', 6, 249],
+  ['Prime Video', 1, 149],
+  ['Crunchyroll Mega Plan', 1, 99],
+  ['HBO Max', 1, 249],
+  ['Apple TV', 1, 149],
+  ['Peacock TV', 1, 149],
+  ['Adobe Premiere Pro', 1, 299],
+  ['ChatGPT Plus Personal Account', 1, 399],
+  ['Gemini Pro 5TB Family Shared', 12, 149],
+  ['Gemini Plus 5TB Family Shared', 12, 99],
+  ['YouTube Premium Family Shared', 1, 49],
+  ['Spotify Premium Family Shared', 1, 49],
+  ['Duolingo Super', 1, 49],
+  ['Microsoft 365 Premium', 1, 99],
+  ['Microsoft 365 Premium', 12, 999],
 ];
 
-const EXPECTED_CATEGORIES = [
-  'Streaming Services',
-  'AI & Productivity',
-  'Design & Creative',
-  'Education',
-  'Cloud Storage',
-];
-
-let failures = 0;
-const fail = (message) => {
-  failures += 1;
-  console.error(`  ✖ ${message}`);
-};
-
-if (PRODUCTS.length !== EXPECTED.length) {
-  fail(`Product count is ${PRODUCTS.length}, expected ${EXPECTED.length}`);
+const visible = PRODUCTS.filter((plan) => plan.enabled);
+assert.deepEqual(visible.map((p) => [p.name, p.durationMonths, p.price]), expected);
+assert.equal(new Set(visible.map((p) => p.name)).size, 16);
+assert.equal(new Set(PRODUCTS.map((p) => p.id)).size, PRODUCTS.length);
+assert.deepEqual(PRODUCTS.filter((p) => !p.enabled).map((p) => p.id), [
+  'canva-pro-12-months', 'chatgpt-go-1-month',
+  'google-storage-5tb-gemini-18-months', 'microsoft-365-premium-6-months',
+]);
+assert.equal(CATEGORIES.length, 5);
+for (const plan of PRODUCTS) {
+  assert.ok(CATEGORIES.some((c) => c.id === plan.category), plan.id);
+  assert.equal(plan.duration, plan.durationMonths === 1 ? '1 Month' : plan.durationMonths + ' Months');
 }
-
-EXPECTED.forEach(([name, duration, price], index) => {
-  const product = PRODUCTS[index];
-  if (!product) return fail(`Missing product at index ${index}: ${name}`);
-  if (product.name !== name) fail(`#${index} name "${product.name}" !== "${name}"`);
-  if (product.duration !== duration) fail(`#${index} (${name}) duration "${product.duration}" !== "${duration}"`);
-  if (product.price !== price) fail(`#${index} (${name}) price ${product.price} !== ${price}`);
-  if (!CATEGORIES.some((category) => category.id === product.category)) {
-    fail(`#${index} (${name}) unknown category "${product.category}"`);
-  }
-});
-
-const ids = new Set(PRODUCTS.map((product) => product.id));
-if (ids.size !== PRODUCTS.length) fail('Duplicate product ids detected');
-
-const names = CATEGORIES.map((category) => category.name);
-EXPECTED_CATEGORIES.forEach((name) => {
-  if (!names.includes(name)) fail(`Missing category "${name}"`);
-});
-
-const priced = (label, list) =>
-  console.log(`  ${label}: ${list.map((p) => `${p.name} ${p.duration} ৳${p.price}`).join(' | ')}`);
-
-if (failures === 0) {
-  console.log(`✔ Catalog verified: ${PRODUCTS.length} products, ${CATEGORIES.length} categories, unique ids.`);
-  console.log('');
-  priced('Streaming', PRODUCTS.filter((p) => p.category === 'streaming'));
-  priced('AI', PRODUCTS.filter((p) => p.category === 'ai-productivity'));
-  priced('Design', PRODUCTS.filter((p) => p.category === 'design'));
-  priced('Education', PRODUCTS.filter((p) => p.category === 'education'));
-  priced('Cloud', PRODUCTS.filter((p) => p.category === 'cloud'));
-} else {
-  console.error(`✖ ${failures} catalog problem(s) found.`);
-  process.exitCode = 1;
-}
+console.log('Catalog verified: 16 subscriptions, 18 visible plans, 4 hidden plans, 5 categories.');

@@ -43,19 +43,18 @@ export default function OrderButtons({ product, variant = 'card', onOpen }) {
 
   return (
     <div ref={wrapRef} className="relative flex items-stretch gap-2">
-      <motion.a
+      <a
         href={links.whatsapp}
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleWhatsApp}
-        whileTap={{ scale: 0.97 }}
         className={`btn-whatsapp group flex-1 ${compact ? 'px-4 py-2.5 text-xs' : ''}`}
         aria-label={`Order ${product.name} ${product.duration} for ${formatPrice(product.price)} via WhatsApp`}
         title={buildOrderMessage(product)}
       >
         <MessageCircle className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
-        <span className="truncate">Contact to Order</span>
-      </motion.a>
+        <span className="sm:hidden">Order</span><span className="hidden sm:inline">Contact to Order</span>
+      </a>
 
       <button
         type="button"

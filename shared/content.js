@@ -1,3 +1,5 @@
+import { BDT_PER_USD } from './order.js';
+
 /**
  * RAY BUZZ — static marketing copy shared by the frontend and the chatbot.
  */
@@ -13,7 +15,7 @@ export const WHY_CHOOSE_US = [
     icon: 'Banknote',
     title: 'Straightforward BDT pricing',
     description:
-      'Every plan is listed in Bangladeshi Taka with its exact duration, so you always know what a subscription costs.',
+      'Every plan shows its BDT price and an approximate USD equivalent for the selected duration.',
   },
   {
     icon: 'MessagesSquare',
@@ -37,7 +39,7 @@ export const WHY_CHOOSE_US = [
     icon: 'GaugeCircle',
     title: 'Transparent durations',
     description:
-      '1, 6, 12 and 18 month plans are clearly labelled, and longer plans show their real per-month value.',
+      'Choose a duration on a product card to see the price for that plan.',
   },
 ];
 
@@ -55,7 +57,7 @@ export const FAQS = [
   {
     question: 'Are the prices on the website final?',
     answer:
-      'The listed BDT price is what we quote for that exact plan and duration. Because every order is confirmed manually, always reconfirm the price in chat before paying — that confirmation is the final word.',
+      `The listed BDT price is the total for the selected duration. The USD estimate uses a fixed rate of ৳${BDT_PER_USD} per US dollar. Confirm the order total with the owner in chat.`,
   },
   {
     question: 'What does the subscription duration mean?',
@@ -85,7 +87,7 @@ export const FAQS = [
   {
     question: 'Do you support customers outside Bangladesh?',
     answer:
-      'Yes. The international WhatsApp format is +880 1758 415139, and Messenger or Telegram work from anywhere. All prices are in BDT.',
+      'Yes. The international WhatsApp format is +880 1758 415139, and Messenger or Telegram work from anywhere. Prices are quoted in BDT, with approximate USD equivalents.',
   },
 ];
 

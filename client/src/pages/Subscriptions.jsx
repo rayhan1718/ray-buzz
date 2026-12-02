@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { matchingGroups } from '../lib/groupPlans.js';
 import { CONTACT } from '@shared/site.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import ProductCard from '../components/product/ProductCard.jsx';
@@ -43,7 +44,7 @@ const SORTERS = {
 };
 
 export default function Subscriptions() {
-  const { products, categories, categoryName, isLoading, isFallback, counts } = useCatalog();
+  const { products, groups, categories, categoryName, isLoading, isFallback, counts } = useCatalog();
   const [params, setParams] = useSearchParams();
 
   const category = params.get('category') ?? 'all';
@@ -83,8 +84,8 @@ export default function Subscriptions() {
       const haystack = `${product.name} ${product.duration} ${product.tagline ?? ''} ${categoryName(product.category)}`;
       return haystack.toLowerCase().includes(needle);
     });
-    return [...list].sort(SORTERS[sort] ?? SORTERS.featured);
-  }, [products, category, query, sort, categoryName]);
+    return matchingGroups(list.sort(SORTERS[sort]), groups);
+  }, [products, groups, category, query, sort, categoryName]);
 
   const activeCategory = categories.find((item) => item.id === category);
   const hasFilters = category !== 'all' || Boolean(query) || sort !== 'featured';
@@ -233,15 +234,14 @@ export default function Subscriptions() {
           ) : (
             <>
               <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
-                Showing {filtered.length} of {counts.products} plans
+                Showing {filtered.length} of {groups.size} subscriptions
               </p>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {filtered.map((product, index) => (
+              <div className="product-grid">
+                {filtered.map((group) => (
                   <ProductCard
-                    key={product.id}
-                    product={product}
-                    categoryName={categoryName(product.category)}
-                    index={index}
+                    key={group.key + group.initialId}
+                    group={group}
+                    categoryName={categoryName(group.plans[0].category)}
                   />
                 ))}
               </div>

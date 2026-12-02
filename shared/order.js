@@ -9,6 +9,11 @@ import { CONTACT } from './site.js';
 
 export const formatPrice = (price) => `৳${Number(price).toLocaleString('en-US')}`;
 
+// Indicative USD display, Bangladesh Bank's published USD/BDT rate on 2026-12-02.
+export const BDT_PER_USD = 124.75;
+export const formatUsd = (taka) => '$' + (Number(taka) / BDT_PER_USD).toFixed(2);
+export const formatDualPrice = (taka) => formatPrice(taka) + ' (≈ ' + formatUsd(taka) + ' USD)';
+
 /** Monthly value of a plan, used for "from ৳X / month" style hints. */
 export const monthlyValue = (price, months) => {
   const m = Number(months) || 1;
@@ -25,7 +30,7 @@ export function buildOrderMessage(product, { origin } = {}) {
     ``,
     `• Product: ${product.name}`,
     `• Duration: ${product.duration}`,
-    `• Price: ${formatPrice(product.price)} (BDT)`,
+    `• Price: ${formatDualPrice(product.price)}`,
   ];
   if (origin) lines.push('', `Sent from: ${origin}`);
   lines.push('', 'Please confirm availability and order details.');

@@ -87,11 +87,15 @@ for (const mode of ['JSON', 'MongoDB']) {
 
     await t.test('seed, authorization and public search', async () => {
       const initial = await req('/catalog');
-      assert.equal(initial.products.length, 21);
+      assert.equal(initial.products.length, 18);
       assert.equal(initial.categories.length, 5);
+      const ownerCatalog = await req('/admin/catalog', { token });
+      assert.equal(ownerCatalog.products.length, 22);
+      assert.equal(ownerCatalog.products.filter((p) => !p.enabled).length, 4);
+      assert.ok(!initial.products.some((p) => p.enabled === false));
       await req('/admin/catalog', { status: 401 });
       await req('/admin/login', { method: 'POST', body: { password: 'wrong' }, status: 401 });
-      assert.equal((await req('/products?category=design&q=canva')).products.length, 3);
+      assert.equal((await req('/products?category=design&q=canva')).products.length, 2);
     });
     let id;
     await t.test('CRUD, validation, category visibility and product visibility', async () => {
@@ -132,8 +136,8 @@ for (const mode of ['JSON', 'MongoDB']) {
     });
     await t.test('chat suggestions and exact prices', async () => {
       for (const [message, pattern] of [
-        ['Cheapest plans?', /YouTube Premium.*৳30/], ['How do I order?', /WhatsApp/],
-        ['Canva Pro prices', /6 Months — ৳200/], ['নেটফ্লিক্সের দাম কত?', /Netflix.*৳199/], ['What can I watch?', /Streaming Services/],
+        ['Cheapest plans?', /YouTube Premium.*৳49/], ['How do I order?', /WhatsApp/],
+        ['Canva Pro prices', /6 Months — ৳249/], ['নেটফ্লিক্সের দাম কত?', /Netflix.*৳349/], ['What can I watch?', /Streaming Services/],
       ]) {
         const reply = await chat(message);
         assert.equal(reply.source, 'fallback');
@@ -181,11 +185,11 @@ test('provider integration through a local HTTP double', async (t) => {
   assert.equal(received.path, '/v1/chat/completions');
   assert.equal(received.model, 'test-model');
   assert.deepEqual(received.messages.map((m) => m.role), ['system', 'assistant', 'user']);
-  assert.match(received.messages[0].content, /Netflix \| 1 Month \| ৳199/);
+  assert.match(received.messages[0].content, /Netflix \| 1 Month \| ৳349/);
   for (scenario of ['rate-limit', 'malformed', 'timeout']) {
     const reply = await ask();
     assert.equal(reply.source, 'fallback');
-    assert.match(reply.reply, /Netflix.*৳199/);
+    assert.match(reply.reply, /Netflix.*৳349/);
   }
 });
 
@@ -229,3 +233,46 @@ test('MongoDB imports an existing JSON catalog once', { skip: !mongoBase }, asyn
   app = await start(dir, extra);
   assert.equal((await app.request('/catalog')).categories[0].id, 'legacy');
 });
+
+for (const mode of ['JSON', 'MongoDB']) {
+  test(mode + ' upgrades earlier catalogs once and retains owner edits', { skip: mode === 'MongoDB' && !mongoBase }, async (t) => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'ray-buzz-upgrade-'));
+    const { PRODUCTS, CATEGORIES } = await import('../../shared/catalog.js');
+    const old = PRODUCTS.filter((p) => p.id !== 'gemini-plus-5tb-family-12-months' && p.id !== 'peacock-tv-1-month')
+      .map((p) => ({ ...p, enabled: true, price: 11 }));
+    old.push({ ...old[0], id: 'owner-plan', name: 'Custom Plan', price: 727 });
+    const extra = {};
+    let app, mongo;
+    t.after(async () => {
+      await app?.stop();
+      try { await mongo?.db().dropDatabase(); } finally {
+        await mongo?.close();
+        await rm(dir, { recursive: true, force: true });
+      }
+    });
+    if (mode === 'MongoDB') {
+      const url = new URL(mongoBase);
+      url.pathname = '/ray_buzz_test_' + randomUUID().replaceAll('-', '');
+      extra.MONGODB_URI = url.toString();
+      mongo = await MongoClient.connect(extra.MONGODB_URI);
+      await mongo.db().collection('catalog').insertOne({ _id: 'ray-buzz', revision: 3, products: old, categories: CATEGORIES });
+    } else {
+      await writeFile(path.join(dir, 'products.json'), JSON.stringify(old));
+      await writeFile(path.join(dir, 'categories.json'), JSON.stringify(CATEGORIES));
+    }
+    app = await start(dir, extra);
+    const { token } = await app.request('/admin/login', { method: 'POST', body: { password } });
+    const { products } = await app.request('/admin/catalog', { token });
+    assert.equal(products.find((p) => p.id === 'netflix-1-month').price, 349);
+    assert.equal(products.find((p) => p.id === 'owner-plan').price, 727);
+    assert.equal(products.find((p) => p.id === 'gemini-plus-5tb-family-12-months').price, 99);
+    assert.equal(products.filter((p) => !p.enabled).length, 4);
+    assert.ok(!products.some((p) => p.id === 'peacock-tv-1-month'));
+    await app.request('/admin/products/netflix-1-month', { method: 'PATCH', body: { price: 377 }, token });
+    await app.request('/admin/products/chatgpt-go-1-month', { method: 'PATCH', body: { enabled: true }, token });
+    await app.stop();
+    app = await start(dir, extra);
+    assert.equal((await app.request('/products/netflix-1-month')).product.price, 377);
+    assert.equal((await app.request('/products/chatgpt-go-1-month')).product.enabled, true);
+  });
+}
